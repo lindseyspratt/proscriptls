@@ -418,6 +418,8 @@ peek_char(C):- current_input(S), peek_char(S, C).
 peek_code(C):- current_input(S), peek_code(S, C).
 % put_char/2 (foreign)
 put_char(C):- current_output(S), put_char(S, C).
+nl :- current_output(S), put_char(S, '\n').
+nl(S) :- put_char(S, '\n').
 % put_code/2 (foreign)
 put_code(C):- current_output(S), put_code(S, C).
 
