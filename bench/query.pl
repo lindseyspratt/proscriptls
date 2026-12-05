@@ -8,7 +8,7 @@
 query(true) :-
 	query_show, fail ; true.
 
-query(fail) :-
+query(false) :-
 	query_silent, fail ; true.
 
 

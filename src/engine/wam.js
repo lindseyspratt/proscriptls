@@ -238,6 +238,14 @@ function unwind_trail(from, to)
 // Returns boolean
 function unify(a, b)
 {
+    let d1 = deref(b), d2 = deref(a);
+    if (d1 === d2)
+        return true;
+    if (TAG(d1) === TAG_REF || TAG(d2) === TAG_REF) {
+        bind(d1, d2);
+        return true;
+    }
+
     let PDL = [];
 
     PDL.push(a);
@@ -505,14 +513,25 @@ function wam_setup_and_call_foreign() {
 //    add_to_call_log(atable[ftable[code[state.P + 1]][0]] + "/" + ftable[code[state.P + 1]][1]);
 
     state.num_of_args = ftable[code[state.P+1]][1];
-    let args = new Array(state.num_of_args);
-    for (let i = 0; i < state.num_of_args; i++)
-        args[i] = deref(register[i]);
-    let result = foreign_predicates[code[state.P+1]].apply(null, args);
+    let result;
+    switch (state.num_of_args) {
+    case 0: result = foreign_predicates[code[state.P+1]].call(null); break;
+    case 1: result = foreign_predicates[code[state.P+1]].call(null, deref(register[0])); break;
+    case 2: result = foreign_predicates[code[state.P+1]].call(null, deref(register[0]), deref(register[1])); break;
+    case 3: result = foreign_predicates[code[state.P+1]].call(null, deref(register[0]), deref(register[1]), deref(register[2])); break;
+    default:
+        let args = new Array(state.num_of_args);
+        for (let i = 0; i < state.num_of_args; i++)
+            args[i] = deref(register[i]);
+        result = foreign_predicates[code[state.P+1]].apply(null, args);
+    }
     state.foreign_retry = false;
     return result;
 }
 
+
+let choicepointTraceAtomTable;
+let choicepointTraceAtom;
 
 function wam_create_choicepoint(nextCP, prefix) {
     // 'n' (memory[newB]) is the number of slots of the dynamic initial portion of the choicepoint frame.
@@ -574,7 +593,12 @@ function wam_create_choicepoint(nextCP, prefix) {
     memory[newB + n + CP_TR] = state.TR;
     memory[newB + n + CP_H] = state.H;
     memory[newB + n + CP_B0] = state.B0;
-    memory[newB + n + CP_TC] = lookup_atom(state.trace_call);
+    if (choicepointTraceAtomTable !== atable ||
+        atable[VAL(choicepointTraceAtom)] !== state.trace_call) {
+        choicepointTraceAtom = lookup_atom(state.trace_call);
+        choicepointTraceAtomTable = atable;
+    }
+    memory[newB + n + CP_TC] = choicepointTraceAtom;
     memory[newB + n + CP_TI] = state.trace_info;
     state.B = newB;
     state.HB = state.H;
@@ -725,7 +749,6 @@ function wam1()
     let sym;
     let arg;
     let offset;
-    let functor;
 
     wamEntrance();
 
@@ -855,9 +878,8 @@ function wam1()
 
             case 3: // call
 
-                functor = atable[ftable[code[state.P + 1]][0]];
-
-                if (wam_trace_call_or_execute(functor)) {
+                if ((state.trace_call === 'trace' || state.trace_call === 'leap_trace') &&
+                    wam_trace_call_or_execute(atable[ftable[code[state.P + 1]][0]])) {
                     // Trace this call of X(...).
                     // Suspend tracing to prevent the trace mechanism from tracing itself.
                     state.CP = {
@@ -929,9 +951,8 @@ function wam1()
                 continue;
 
             case 4: // execute
-                functor = atable[ftable[code[state.P + 1]][0]];
-
-                if (wam_trace_call_or_execute(functor)) {
+                if ((state.trace_call === 'trace' || state.trace_call === 'leap_trace') &&
+                    wam_trace_call_or_execute(atable[ftable[code[state.P + 1]][0]])) {
                     wam_suspend_trace();
 
                     state.trace_identifier++;

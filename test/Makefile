@@ -1,6 +1,6 @@
 JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/jsc
 DEBUG=false
-SWIPL=/usr/local/bin/swipl --traditional
+SWIPL=/Applications/SWI-Prolog.app/Contents/MacOS/swipl --traditional
 ENGINE=../dist/proscriptls_engine.js
 SRC_ENGINE=../src/engine
 SRC_SYSTEM=../src/system
