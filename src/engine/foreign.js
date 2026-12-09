@@ -3655,6 +3655,15 @@ function instantiation_error(v)
     return predicate_throw(ref);
 }
 
+function uninstantiation_error(got)
+{
+    var ftor = lookup_functor('uninstantiation_error', 1);
+    var ref = state.H ^ (TAG_STR << WORD_BITS);
+    memory[state.H++] = ftor;
+    memory[state.H++] = lookup_atom(got);
+    return predicate_throw(ref);
+}
+
 function domain_error(domain, got)
 {
     var ftor = lookup_functor('domain_error', 2);
@@ -3663,7 +3672,6 @@ function domain_error(domain, got)
     memory[state.H++] = lookup_atom(domain);
     memory[state.H++] = got;
     return predicate_throw(ref);
-
 }
 
 function format_error(message)
