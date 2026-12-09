@@ -164,6 +164,28 @@ function evaluate_expression(expression, evaluated)
                 return evaluation_error("zero_divisor");
             evaluated.value = round(v[0] /v[1]);        
         }
+        // De facto standard
+        else if (name === "acosh" && arity === 1)
+        {
+            if (v[0] < 1)
+                return evaluation_error("undefined");
+            evaluated.value = Math.acosh(v[0]);
+        }
+        else if (name === "asinh" && arity === 1)
+            evaluated.value = Math.asinh(v[0]);
+        else if (name === "atanh" && arity === 1)
+        {
+            if (v[0] >= 1)
+                return evaluation_error("undefined");
+            evaluated.value = Math.atanh(v[0]);
+        }
+        else if (name === "cosh" && arity === 1)
+            evaluated.value = Math.cosh(v[0]);
+        else if (name === "sinh" && arity === 1)
+            evaluated.value = Math.sinh(v[0]);
+        else if (name === "tanh" && arity === 1)
+            evaluated.value = Math.tanh(v[0]);
+		// Others
         else if (name === "random" && arity === 1) {
             // random(L) returns integer X in range 0 =< X < L.
             let max = Math.floor(v[0]);
