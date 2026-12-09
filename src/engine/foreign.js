@@ -42,6 +42,11 @@ function evaluate_expression(expression, evaluated)
         evaluated.value = Math.E;
         return true;
     }
+    else if (TAG(expression) === TAG_ATM && expression === lookup_atom("epsilon"))
+    {
+        evaluated.value = Number.EPSILON;
+        return true;
+    }
     else if (TAG(expression) === TAG_ATM && expression === lookup_atom("random_float"))
     {
         // returns a random value in the open interval 0.0 < Random < 1.0
